@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ApplyPilot AI — Local-First Job Application Autofill for Chrome</title>
+    <meta
+      name="description"
+      content="One-click, local-first Chrome Extension (Manifest V3) that autofills job applications and drafts honest, fact-grounded answers using your own Gemini or OpenAI API key. Zero backend. Never auto-submits."
+    />
+    <meta property="og:title" content="ApplyPilot AI — Local-First Job Application Autofill" />
+    <meta
+      property="og:description"
+      content="Fill job forms in seconds without re-typing your resume or risking fake AI fluff. Free BYOK Chrome Extension."
+    />
+    <meta property="og:image" content="./assets/hero-banner.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="./assets/logo.png" />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --subtle: #64748b;
+        --line: #e2e8f0;
+        --brand: #4f46e5;
+        --brand-dark: #4338ca;
+        --emerald: #059669;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-decoration: none; }
+      .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+      /* Nav */
+      nav {
+        position: sticky; top: 0; z-index: 40;
+        background: rgba(248, 250, 252, 0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      }
+      .nav-inner {
+        height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
+      .brand img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 4px 12px rgba(79,70,229,0.22); }
+      .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; color: var(--muted); }
+      .nav-links a:hover { color: var(--ink); }
+      .nav-cta {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--ink); color: #fff !important; padding: 8px 15px;
+        border-radius: 10px; font-size: 13px; font-weight: 600; transition: background 0.15s;
+      }
+      .nav-cta:hover { background: #1e293b; }
+      @media (max-width: 760px) { .nav-links .hide-sm { display: none; } }
+
+      /* Hero */
+      .hero {
+        padding: 64px 0 44px;
+        text-align: center;
+        background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99, 102, 241, 0.16), transparent 70%);
+      }
+      .badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 5px 14px; border-radius: 999px;
+        background: #eef2ff; border: 1px solid #c7d2fe; color: #3730a3;
+        font-size: 12px; font-weight: 600; margin-bottom: 20px;
+      }
+      .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+      .hero h1 {
+        font-size: clamp(34px, 5.2vw, 56px);
+        font-weight: 800; line-height: 1.08; letter-spacing: -0.035em;
+        max-width: 820px; margin: 0 auto 18px;
+      }
+      .grad-text {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed, #2563eb);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      .hero p {
+        font-size: clamp(16px, 2vw, 19px); color: var(--muted);
+        max-width: 650px; margin: 0 auto 28px;
+      }
+      .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 14px; }
+      .btn-primary {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 13px 24px; border-radius: 12px; font-size: 15px; font-weight: 600;
+        color: #fff; background: linear-gradient(135deg, #4f46e5, #6d28d9, #2563eb);
+        box-shadow: 0 10px 26px rgba(79, 70, 229, 0.28); transition: transform 0.15s, filter 0.15s;
+      }
+      .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+      .btn-secondary {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 13px 22px; border-radius: 12px; font-size: 15px; font-weight: 600;
+        background: #fff; color: var(--ink); border: 1px solid #cbd5e1;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .btn-secondary:hover { background: #f1f5f9; border-color: #94a3b8; }
+      .trust-line { font-size: 13px; color: var(--subtle); margin-bottom: 38px; }
+      .hero-img-wrap {
+        border-radius: 20px; overflow: hidden; border: 1px solid #cbd5e1;
+        box-shadow: 0 28px 70px rgba(15, 23, 42, 0.14); background: #fff;
+      }
+      .hero-img-wrap img { display: block; width: 100%; height: auto; }
+
+      /* ATS Strip */
+      .ats-strip {
+        padding: 36px 0 24px; text-align: center;
+      }
+      .ats-strip p {
+        font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+        color: var(--subtle); font-weight: 600; margin-bottom: 14px;
+      }
+      .ats-pills {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      }
+      .ats-pill {
+        background: #fff; border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 14px; font-size: 13px; font-weight: 600; color: #334155;
+      }
+
+      /* Sections */
+      section { padding: 72px 0; }
+      .section-head { text-align: center; max-width: 640px; margin: 0 auto 44px; }
+      .eyebrow {
+        display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.08em; color: var(--brand); margin-bottom: 8px;
+      }
+      .section-head h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+      .section-head p { margin-top: 10px; font-size: 16px; color: var(--muted); }
+
+      /* Steps */
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+      }
+      .step-num {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: #eef2ff; color: var(--brand); font-weight: 800; font-size: 15px;
+        display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+      }
+      .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+      .card p { font-size: 14px; color: var(--muted); }
+
+      /* Interactive Screenshot Switcher */
+      .tabs-bar {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px;
+      }
+      .tab-btn {
+        border: 1px solid #cbd5e1; background: #fff; color: #334155;
+        padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+        cursor: pointer; transition: all 0.15s;
+      }
+      .tab-btn:hover { border-color: var(--brand); color: var(--brand); }
+      .tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+      .shot-stage {
+        background: #fff; border: 1px solid var(--line); border-radius: 20px;
+        padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+        box-shadow: 0 18px 46px rgba(15, 23, 42, 0.08);
+      }
+      .shot-stage img {
+        max-width: 100%; max-height: 620px; width: auto; height: auto;
+        border-radius: 14px; border: 1px solid var(--line);
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+      }
+      .shot-caption { font-size: 14px; color: var(--muted); text-align: center; max-width: 560px; }
+
+      /* Features grid */
+      .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+      @media (max-width: 760px) { .grid-4 { grid-template-columns: 1fr; } }
+      .feat {
+        display: flex; gap: 14px; background: #fff; border: 1px solid var(--line);
+        border-radius: 16px; padding: 22px;
+      }
+      .feat-icon {
+        width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+        background: #eef2ff; color: var(--brand); display: flex; align-items: center; justify-content: center;
+        font-size: 19px;
+      }
+      .feat h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+      .feat p { font-size: 13.5px; color: var(--muted); }
+
+      /* Pricing */
+      .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; max-width: 820px; margin: 0 auto; }
+      @media (max-width: 740px) { .grid-2 { grid-template-columns: 1fr; } }
+      .price-card {
+        background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 30px;
+      }
+      .price-card.featured {
+        border-color: #6366f1; box-shadow: 0 18px 40px rgba(79, 70, 229, 0.12);
+        background: linear-gradient(180deg, #eef2ff 0%, #ffffff 34%);
+      }
+      .price-tag { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0 4px; }
+      .price-sub { font-size: 13px; color: var(--subtle); margin-bottom: 18px; }
+      .check-list { list-style: none; display: grid; gap: 10px; margin-bottom: 24px; font-size: 14px; color: #334155; }
+      .check-list li::before { content: "✓ "; color: var(--emerald); font-weight: 800; }
+
+      /* Install box */
+      .install-box {
+        background: #0f172a; color: #f8fafc; border-radius: 20px; padding: 34px;
+        max-width: 860px; margin: 0 auto;
+      }
+      .install-box h3 { font-size: 20px; margin-bottom: 16px; }
+      .install-steps { display: grid; gap: 12px; font-size: 14.5px; color: #cbd5e1; padding-left: 20px; }
+      .install-steps strong { color: #fff; }
+      .install-steps code {
+        background: rgba(255,255,255,0.12); color: #e0e7ff; padding: 2px 7px; border-radius: 6px; font-size: 13px;
+      }
+
+      /* FAQ */
+      .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+      details {
+        background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px;
+      }
+      summary { font-weight: 600; font-size: 15px; cursor: pointer; }
+      details p { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--line); background: #fff; padding: 36px 0; font-size: 13px; color: var(--subtle);
+      }
+      .footer-inner {
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 20px; font-weight: 500; }
+      .footer-links a:hover { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="container nav-inner">
+        <a href="#" class="brand">
+          <img src="./assets/logo.png" alt="ApplyPilot logo" />
+          <span>ApplyPilot AI</span>
+        </a>
+        <div class="nav-links">
+          <a href="#how-it-works" class="hide-sm">How it works</a>
+          <a href="#screenshots" class="hide-sm">Screenshots</a>
+          <a href="#features" class="hide-sm">Features</a>
+          <a href="/privacy" class="hide-sm">Privacy</a>
+          <a href="https://github.com/dhangar007A/ApplyPilot-AI" target="_blank" rel="noreferrer" class="hide-sm">GitHub</a>
+          <a
+            href="https://github.com/dhangar007A/ApplyPilot-AI/releases/download/v1.1.0/applypilot-ai-1.1.0-chrome.zip"
+            class="nav-cta"
+          >Download v1.1.0</a>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="container">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          v1.1.0 Released · 100% Local · Zero Backend
+        </div>
+        <h1>
+          Fill job applications in seconds — <span class="grad-text">with zero AI fluff.</span>
+        </h1>
+        <p>
+          ApplyPilot is a free, open-source Chrome Extension (Manifest V3) that autofills forms in one click and drafts short, fact-grounded answers to screening questions using your own Gemini or OpenAI API key.
+        </p>
+        <div class="cta-row">
+          <a
+            href="https://github.com/dhangar007A/ApplyPilot-AI/releases/download/v1.1.0/applypilot-ai-1.1.0-chrome.zip"
+            class="btn-primary"
+          >Download Extension (.zip)</a>
+          <a
+            href="https://github.com/dhangar007A/ApplyPilot-AI"
+            target="_blank"
+            rel="noreferrer"
+            class="btn-secondary"
+          >View Source on GitHub</a>
+        </div>
+        <div class="trust-line">
+          Your resume &amp; API key stay inside Chrome &bull; Never auto-submits &bull; MIT Licensed
+        </div>
+        <div class="hero-img-wrap">
+          <img src="./assets/hero-banner.png" alt="ApplyPilot AI autofilling a Greenhouse job application alongside the Chrome Side Panel" />
+        </div>
+      </div>
+    </header>
+
+    <div class="ats-strip">
+      <div class="container">
+        <p>Auto-detects &amp; fills top job boards + generic career forms</p>
+        <div class="ats-pills">
+          <span class="ats-pill">Greenhouse</span>
+          <span class="ats-pill">Lever</span>
+          <span class="ats-pill">Ashby</span>
+          <span class="ats-pill">Workday</span>
+          <span class="ats-pill">SmartRecruiters</span>
+          <span class="ats-pill">Workable</span>
+          <span class="ats-pill">BambooHR</span>
+          <span class="ats-pill">iCIMS</span>
+          <span class="ats-pill">Jobvite</span>
+          <span class="ats-pill">Any Careers Page</span>
+        </div>
+      </div>
+    </div>
+
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">How It Works</span>
+          <h2>Three clicks from job post to ready-to-review</h2>
+          <p>Designed for real job seekers who refuse to spam low-quality auto-apply bots.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3>Set up your Master Profile once</h3>
+            <p>Paste your resume (or upload a .txt, .md, or PDF) into <strong>Parse Resume</strong>. ApplyPilot fills your structured details, links, work history, and Markdown achievements locally.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3>Capture the Job Description</h3>
+            <p>Click <strong>Capture JD</strong> on the job posting. It stays saved even if clicking Apply redirects you — and immediately shows your <strong>Skill Match %</strong> and missing keywords.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3>Click Fill Form (or Alt+Shift+F)</h3>
+            <p>Basic fields fill instantly (green border). All open-ended questions draft in <strong>one single AI call</strong> (blue border) with a floating <strong>✨ Regenerate</strong> button. Review, tweak, and submit yourself.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots" style="background: #f1f5f9;">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Inside ApplyPilot</span>
+          <h2>Real screenshots from the Chrome extension</h2>
+          <p>Clean, distraction-free Side Panel right next to every application form.</p>
+        </div>
+        <div class="tabs-bar">
+          <button class="tab-btn active" data-src="./assets/demo-autofilled.png" data-caption="Green outlines mark deterministic profile fields. Blue outlines mark AI-drafted answers with a floating ✨ Regenerate popover.">Autofilled Form</button>
+          <button class="tab-btn" data-src="./assets/sidepanel-autofill.png" data-caption="Fill tab: detects the ATS automatically, displays JD Match % and missing skill chips, runs single-call autofill, and drafts Cover Letters or Recruiter DMs.">Fill &amp; JD Match</button>
+          <button class="tab-btn" data-src="./assets/sidepanel-profile.png" data-caption="Profile tab: switch between multiple role personas, auto-parse your resume in one LLM call, and import/export JSON backups.">Profile &amp; Personas</button>
+          <button class="tab-btn" data-src="./assets/sidepanel-tracker.png" data-caption="Track tab: every autofilled job logs automatically with status pills, match %, notes, filters, and one-click CSV export.">Application Tracker</button>
+          <button class="tab-btn" data-src="./assets/sidepanel-settings.png" data-caption="Settings tab: bring your own Gemini or OpenAI key, test connectivity, pick your writing tone, and set max word count.">Settings (BYOK)</button>
+        </div>
+        <div class="shot-stage">
+          <img id="preview-img" src="./assets/demo-autofilled.png" alt="ApplyPilot screenshot preview" />
+          <p id="preview-caption" class="shot-caption">Green outlines mark deterministic profile fields. Blue outlines mark AI-drafted answers with a floating ✨ Regenerate popover.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Features</span>
+          <h2>Built to actually survive real ATS forms</h2>
+        </div>
+        <div class="grid-4">
+          <div class="feat">
+            <div class="feat-icon">⚡</div>
+            <div>
+              <h3>Single-Call LLM Batching</h3>
+              <p>All open-ended questions on a page go out in one strict JSON request — cutting latency and staying inside free-tier rate limits.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🎯</div>
+            <div>
+              <h3>Anti-Hallucination Prompting</h3>
+              <p>Grounded strictly in your Master Profile with zero invented stats and an explicit ban list against generic AI clichés.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🧩</div>
+            <div>
+              <h3>React-Safe Form Mutations</h3>
+              <p>Uses native prototype setters and bubbling input/change/blur events so Greenhouse, Ashby, Lever, and Workday keep your values on submit.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">✨</div>
+            <div>
+              <h3>Inline Regenerate &amp; Undo</h3>
+              <p>Shadow-DOM-isolated floating pill lets you tweak any single answer (Shorter, More metrics, Conversational), plus one-click Undo Last Autofill.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">📊</div>
+            <div>
+              <h3>Zero-Token JD Match Score</h3>
+              <p>Instantly highlights matched and missing keywords against your profile right inside the Cached JD card before you apply.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">📁</div>
+            <div>
+              <h3>Application Tracker + CSV</h3>
+              <p>Auto-logs every filled job with company, role, ATS, match score, notes, status pipeline, and CSV export — all stored locally.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" style="background: #f1f5f9;">
+      <div class="container">
+        <div class="install-box">
+          <h3>Install in Chrome in 2 Minutes</h3>
+          <ol class="install-steps">
+            <li>Download <strong><a href="https://github.com/dhangar007A/ApplyPilot-AI/releases/download/v1.1.0/applypilot-ai-1.1.0-chrome.zip" style="color:#a5b4fc;text-decoration:underline;">applypilot-ai-1.1.0-chrome.zip</a></strong> and unzip it to a folder on your computer.</li>
+            <li>Open Chrome and visit <code>chrome://extensions</code>, then toggle <strong>Developer mode</strong> ON in the top-right corner.</li>
+            <li>Click <strong>Load unpacked</strong> and select the unzipped folder containing <code>manifest.json</code>.</li>
+            <li>Click the <strong>ApplyPilot</strong> icon in your toolbar, load your profile (or click <strong>Sample</strong>), add a free Gemini API key from <strong><a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style="color:#a5b4fc;text-decoration:underline;">Google AI Studio</a></strong> in Settings, and click <strong>Try Demo Form</strong>!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Pricing</span>
+          <h2>Free forever with your own key</h2>
+          <p>No surprise subscriptions. Start free today with Gemini's free tier.</p>
+        </div>
+        <div class="grid-2">
+          <div class="price-card featured">
+            <span class="eyebrow">Available Now</span>
+            <h3>Free (BYOK)</h3>
+            <div class="price-tag">$0</div>
+            <div class="price-sub">Bring your own Gemini or OpenAI API key</div>
+            <ul class="check-list">
+              <li>Autofill on Greenhouse, Lever, Ashby, Workday &amp; generic sites</li>
+              <li>Single-call AI batching + inline Regenerate</li>
+              <li>Resume Auto-Parser, JD Match % &amp; Q&amp;A Bank</li>
+              <li>Multi-Persona Profiles &amp; Application Tracker (CSV)</li>
+              <li>Cover Letter &amp; Recruiter Cold DM generator</li>
+              <li>100% local privacy (zero backend)</li>
+            </ul>
+            <a
+              href="https://github.com/dhangar007A/ApplyPilot-AI/releases/download/v1.1.0/applypilot-ai-1.1.0-chrome.zip"
+              class="btn-primary"
+              style="width:100%;justify-content:center;"
+            >Download Free v1.1.0</a>
+          </div>
+          <div class="price-card">
+            <span class="eyebrow" style="color:var(--subtle);">Planned</span>
+            <h3>ApplyPilot Pro</h3>
+            <div class="price-tag">$9<span style="font-size:18px;font-weight:600;color:var(--subtle);">/mo</span></div>
+            <div class="price-sub">Optional upgrade for zero-setup convenience</div>
+            <ul class="check-list">
+              <li>Everything in Free (BYOK)</li>
+              <li>Managed AI credits (no API key setup needed)</li>
+              <li>Encrypted cloud sync across Chrome devices</li>
+              <li>Tailored PDF cover letter export</li>
+              <li>Priority support &amp; custom ATS adapters</li>
+            </ul>
+            <a
+              href="https://github.com/dhangar007A/ApplyPilot-AI/issues"
+              target="_blank"
+              rel="noreferrer"
+              class="btn-secondary"
+              style="width:100%;justify-content:center;"
+            >Follow Roadmap on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" style="background: #f1f5f9;">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">FAQ</span>
+          <h2>Common questions</h2>
+        </div>
+        <div class="faq">
+          <details open>
+            <summary>Does ApplyPilot ever upload my resume to your servers?</summary>
+            <p>No. ApplyPilot has zero backend servers and no analytics. Your resume, Q&amp;A bank, tracker, and API key live exclusively in <code>chrome.storage.local</code>. Requests go directly from your browser to Google Gemini or OpenAI only when you click an AI action.</p>
+          </details>
+          <details>
+            <summary>Which API key is recommended?</summary>
+            <p><strong>Google Gemini (<code>gemini-2.5-flash</code>)</strong> is the default because Google AI Studio offers a generous free tier. OpenAI (<code>gpt-4o-mini</code>) is also built in — switch anytime in Settings.</p>
+          </details>
+          <details>
+            <summary>Will it auto-submit job applications for me?</summary>
+            <p>Never. ApplyPilot highlights AI-generated fields in blue with an inline <code>✨ Regenerate</code> button and leaves final review and submission strictly to you.</p>
+          </details>
+          <details>
+            <summary>Does it bypass CAPTCHAs or anti-bot checks?</summary>
+            <p>No. ApplyPilot explicitly ignores reCAPTCHA, hCaptcha, Cloudflare Turnstile, and honeypot inputs.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container footer-inner">
+        <div class="brand" style="font-size:15px;">
+          <img src="./assets/logo.png" alt="ApplyPilot" style="width:26px;height:26px;border-radius:7px;" />
+          <span>ApplyPilot AI</span>
+          <span style="font-weight:400;color:var(--subtle);">· MIT License</span>
+        </div>
+        <div class="footer-links">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="https://github.com/dhangar007A/ApplyPilot-AI/releases" target="_blank" rel="noreferrer">Releases</a>
+          <a href="https://github.com/dhangar007A/ApplyPilot-AI" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/dhangar007A/ApplyPilot-AI/issues" target="_blank" rel="noreferrer">Report Issue</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btns = document.querySelectorAll('.tab-btn');
+      const img = document.getElementById('preview-img');
+      const cap = document.getElementById('preview-caption');
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          img.src = btn.getAttribute('data-src');
+          cap.textContent = btn.getAttribute('data-caption');
+        });
+      });
+    </script>
+  </body>
+</html>
