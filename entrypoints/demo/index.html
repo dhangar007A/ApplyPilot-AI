@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en" data-ats="greenhouse">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Senior Full-Stack AI Engineer — Linearity Labs | ApplyPilot Demo</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --line: #e2e8f0;
+        --accent: #4f46e5;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      .banner {
+        background: linear-gradient(90deg, #1e1b4b, #3730a3);
+        color: #e0e7ff;
+        font-size: 13px;
+        text-align: center;
+        padding: 10px 16px;
+      }
+      .banner strong { color: #ffffff; }
+      .page {
+        max-width: 1080px;
+        margin: 30px auto;
+        padding: 0 20px 64px;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 28px;
+      }
+      @media (max-width: 860px) {
+        .page { grid-template-columns: 1fr; }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      }
+      .eyebrow {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        background: #eef2ff;
+        padding: 3px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+      h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.02em; }
+      .meta { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+      h2 { font-size: 16px; margin: 22px 0 8px; }
+      ul { padding-left: 18px; color: #334155; font-size: 14px; }
+      li { margin-bottom: 6px; }
+      p { color: #334155; font-size: 14px; }
+      .field { margin-bottom: 16px; }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 5px;
+      }
+      .req { color: #e11d48; }
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="url"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+        font-family: inherit;
+        color: var(--ink);
+        background: #ffffff;
+        transition: border-color 0.15s ease;
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      textarea { resize: vertical; min-height: 108px; }
+      small { color: #64748b; font-size: 12px; }
+      fieldset {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin: 0 0 16px;
+      }
+      legend { font-size: 13px; font-weight: 600; color: #1e293b; padding: 0 4px; }
+      .radio-row { display: flex; gap: 18px; font-size: 14px; }
+      .radio-row label { display: flex; align-items: center; gap: 6px; font-weight: 500; margin: 0; }
+      .submit-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 8px;
+      }
+      .submit-note {
+        margin-top: 8px;
+        text-align: center;
+        font-size: 12px;
+        color: #64748b;
+      }
+      .toast {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        font-size: 13px;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <strong>ApplyPilot Interactive Demo Sandbox</strong> — Safe mock ATS form for testing & recording X/LinkedIn demos. Click <strong>Capture JD</strong>, then <strong>Fill Form</strong> in the Side Panel.
+    </div>
+
+    <div class="page">
+      <section class="card">
+        <span class="eyebrow company-name">Linearity Labs</span>
+        <h1 class="app-title">Senior Full-Stack AI Engineer</h1>
+        <div class="meta">San Francisco, CA (Hybrid) &bull; Full-Time &bull; $170k–$205k + Equity</div>
+
+        <article class="job-post-content" id="content">
+          <p>
+            Linearity Labs builds real-time workflow tools and AI copilots for fast-moving product engineering teams. Our platform processes tens of thousands of daily active sessions across React frontends, low-latency streaming APIs, and structured LLM pipelines.
+          </p>
+          <h2>What You'll Build</h2>
+          <ul>
+            <li>High-performance React + TypeScript interfaces with sub-250ms interactive latency and virtualized data views.</li>
+            <li>Production LLM pipelines using Gemini/OpenAI structured outputs, evaluation harnesses, retry/backoff guards, and strict anti-hallucination constraints.</li>
+            <li>Reliable Node.js + PostgreSQL backend services, event queues, and real-time WebSocket updates.</li>
+            <li>Developer-first browser extensions and workflow integrations that save engineering teams hours every week.</li>
+          </ul>
+          <h2>What We Look For</h2>
+          <ul>
+            <li>3+ years of full-stack TypeScript, React, and Node.js experience shipping production systems.</li>
+            <li>Track record of measurable performance or reliability wins (latency reduction, throughput, uptime, developer hours saved).</li>
+            <li>Hands-on experience integrating LLMs responsibly with deterministic fallbacks and evals.</li>
+            <li>Strong product taste, high ownership, and crisp written communication.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top:0; font-size:20px;">Submit Your Application</h2>
+        <p style="margin-top:-2px; margin-bottom:18px;">
+          Review every field before clicking submit. ApplyPilot never auto-submits.
+        </p>
+
+        <form id="application_form">
+          <div class="grid-2">
+            <div class="field">
+              <label for="first_name">First Name <span class="req">*</span></label>
+              <input id="first_name" name="first_name" type="text" required placeholder="Jane" />
+            </div>
+            <div class="field">
+              <label for="last_name">Last Name <span class="req">*</span></label>
+              <input id="last_name" name="last_name" type="text" required placeholder="Doe" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="email">Email <span class="req">*</span></label>
+              <input id="email" name="email" type="email" required placeholder="you@domain.com" />
+            </div>
+            <div class="field">
+              <label for="phone">Phone <span class="req">*</span></label>
+              <input id="phone" name="phone" type="tel" required placeholder="+1 (555) 000-0000" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="location">Location (City, State)</label>
+              <input id="location" name="location" type="text" placeholder="San Francisco, CA" />
+            </div>
+            <div class="field">
+              <label for="yoe">Years of Experience</label>
+              <input id="yoe" name="years_experience" type="text" placeholder="e.g. 4" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="linkedin">LinkedIn Profile</label>
+              <input id="linkedin" name="linkedin_url" type="url" placeholder="https://linkedin.com/in/..." />
+            </div>
+            <div class="field">
+              <label for="github">GitHub Profile</label>
+              <input id="github" name="github_url" type="url" placeholder="https://github.com/..." />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="portfolio">Portfolio / Personal Website</label>
+              <input id="portfolio" name="portfolio_url" type="url" placeholder="https://yoursite.dev" />
+            </div>
+            <div class="field">
+              <label for="school">University / School</label>
+              <input id="school" name="school" type="text" placeholder="University name" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="expected_salary">Expected Compensation / Salary</label>
+              <input id="expected_salary" name="expected_salary" type="text" placeholder="$175,000" />
+            </div>
+            <div class="field">
+              <label for="notice">Notice Period / Earliest Start</label>
+              <input id="notice" name="notice_period" type="text" placeholder="2 weeks" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="source">How did you hear about us?</label>
+              <select id="source" name="source">
+                <option value="">Select...</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="twitter">X / Twitter</option>
+                <option value="referral">Referral</option>
+                <option value="website">Company Website</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="relocate">Willing to relocate?</label>
+              <select id="relocate" name="willing_to_relocate">
+                <option value="">Select...</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="open">Open to discuss</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Will you now or in the future require visa sponsorship?</legend>
+            <div class="radio-row">
+              <label><input type="radio" name="sponsorship" value="Yes" /> Yes</label>
+              <label><input type="radio" name="sponsorship" value="No" /> No</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="q_why">Why do you want to work at Linearity Labs? <span class="req">*</span></label>
+            <textarea id="q_why" name="why_linearity" maxlength="700" placeholder="Be specific about how your experience maps to what we're building..."></textarea>
+            <small>Max 100 words (700 characters).</small>
+          </div>
+
+          <div class="field">
+            <label for="q_project">Describe a challenging technical project you shipped recently and its measurable impact. <span class="req">*</span></label>
+            <textarea id="q_project" name="challenging_project" maxlength="1000" placeholder="Include architecture choices and real metrics..."></textarea>
+            <small>Max 140 words.</small>
+          </div>
+
+          <div class="field">
+            <label for="q_ai">Tell us about your hands-on experience building AI / LLM features in production.</label>
+            <textarea id="q_ai" name="ai_experience" maxlength="800" placeholder="Evals, structured outputs, latency, reliability..."></textarea>
+            <small>Max 120 words.</small>
+          </div>
+
+          <button type="submit" class="submit-btn">Submit Application (Demo)</button>
+          <div class="submit-note">ApplyPilot will never click this button automatically.</div>
+          <div id="demo-toast" class="toast">Demo submission intercepted! Nothing was sent — in real applications, you review everything and submit manually.</div>
+        </form>
+      </section>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
