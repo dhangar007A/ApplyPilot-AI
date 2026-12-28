@@ -1,0 +1,8 @@
+{
+  "framework": null,
+  "installCommand": "echo 'Static site — skipping install'",
+  "buildCommand": "echo 'Static site — skipping build'",
+  "outputDirectory": "website",
+  "cleanUrls": true,
+  "trailingSlash": false
+}
