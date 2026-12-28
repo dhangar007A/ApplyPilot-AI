@@ -31,4 +31,4 @@ Your requests are governed by your chosen provider's privacy policy and API term
 You can delete any individual entry (persona, Q&A item, cached JD, tracked application, or log) directly inside ApplyPilot. Uninstalling the extension removes all `chrome.storage.local` data from your browser.
 
 ## 5. Contact
-For privacy questions, update this section with your public support email or GitHub repository URL before submitting to the Chrome Web Store.
+For privacy questions or bug reports, open an issue at https://github.com/dhangar007A/ApplyPilot-AI/issues.

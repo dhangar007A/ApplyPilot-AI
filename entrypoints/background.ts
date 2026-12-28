@@ -1,4 +1,5 @@
 import { defineBackground } from 'wxt/utils/define-background';
+import { computeJDMatch } from '@/lib/jd-match';
 import {
   ApplyPilotLLMError,
   callStructuredLLMJson,
@@ -10,13 +11,22 @@ import type {
   GenerateAnswersResponse,
   OutreachResponse,
   ParseResumeResponse,
+  RunAutofillResponse,
 } from '@/lib/messaging';
 import { BANNED_CLICHES, extractJsonObject, formatProfileContext } from '@/lib/prompts';
 import {
   parseResumeJsonToProfile,
   RESUME_PARSER_SYSTEM_PROMPT,
 } from '@/lib/resume-parser';
-import { getCachedJD, getProfile, getSettings } from '@/lib/storage';
+import {
+  appendLog,
+  getCachedJD,
+  getProfile,
+  getQABank,
+  getSettings,
+  saveLastReport,
+  upsertTrackedApplication,
+} from '@/lib/storage';
 
 export default defineBackground(() => {
   // Open Side Panel directly when user clicks the extension icon
@@ -28,19 +38,19 @@ export default defineBackground(() => {
       });
   }
 
-  // Keyboard shortcut (Alt+Shift+F) to open side panel and autofill active tab
+  // Keyboard shortcut (Alt+Shift+F) to open side panel, autofill active tab, and persist report/tracker
   chrome.commands?.onCommand?.addListener(async (command) => {
     if (command !== 'autofill-active-tab') return;
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) return;
+    if (!tab?.id || !tab.url) return;
     if (chrome.sidePanel?.open) {
       chrome.sidePanel.open({ tabId: tab.id }).catch(() => {});
     }
+    let res: RunAutofillResponse | undefined;
     try {
-      await chrome.tabs.sendMessage(tab.id, { type: 'RUN_AUTOFILL' });
+      res = (await chrome.tabs.sendMessage(tab.id, { type: 'RUN_AUTOFILL' })) as RunAutofillResponse;
     } catch {
-      // Content script not injected yet on generic site
-      if (tab.url && !tab.url.startsWith('chrome://')) {
+      if (!tab.url.startsWith('chrome://') && !tab.url.startsWith('chrome-extension://')) {
         await chrome.scripting
           .executeScript({
             target: { tabId: tab.id, allFrames: false },
@@ -48,7 +58,41 @@ export default defineBackground(() => {
           })
           .catch(() => {});
         await new Promise((r) => setTimeout(r, 100));
-        await chrome.tabs.sendMessage(tab.id, { type: 'RUN_AUTOFILL' }).catch(() => {});
+        res = (await chrome.tabs.sendMessage(tab.id, { type: 'RUN_AUTOFILL' }).catch(() => undefined)) as
+          | RunAutofillResponse
+          | undefined;
+      }
+    }
+
+    if (res?.ok && res.report) {
+      await saveLastReport(res.report);
+      const totalFilled =
+        res.report.deterministicCount + res.report.qaBankCount + res.report.aiCount;
+      await appendLog(
+        'success',
+        `[Shortcut] Filled ${totalFilled} field(s) (${res.report.deterministicCount} profile, ${res.report.qaBankCount} Q&A, ${res.report.aiCount} AI).`,
+      );
+      if (totalFilled > 0) {
+        const [cachedJd, profile, qaBank] = await Promise.all([
+          getCachedJD(),
+          getProfile(),
+          getQABank(),
+        ]);
+        const match = computeJDMatch(cachedJd, profile, qaBank);
+        await upsertTrackedApplication({
+          company: cachedJd?.company || new URL(tab.url).hostname.replace(/^www\./, ''),
+          title: cachedJd?.title || tab.title || 'Job Application',
+          url: tab.url,
+          ats: res.report.ats,
+          status: 'applied',
+          filledCount: totalFilled,
+          aiCount: res.report.aiCount + res.report.qaBankCount,
+          matchScore: match && match.totalDetected > 0 ? match.score : undefined,
+          notes: '',
+        });
+      }
+      if (res.warning) {
+        await appendLog('warning', res.warning);
       }
     }
   });

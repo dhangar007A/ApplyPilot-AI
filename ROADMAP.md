@@ -87,6 +87,7 @@ ApplyPilot is a local-first Chrome Extension (Manifest V3) that autofills job ap
 
 ### Phase 10 — Store Compliance, Expanded Testing & Final Packaging
 - [x] Add `PRIVACY.md` ready for Chrome Web Store listing.
-- [x] Expand automated tests: `lib/__tests__/core.test.ts` (21 tests: ATS mappers, classifier collision fixes, numeric coercion, JD match, CSV escaping, resume parser) + `lib/__tests__/llm.test.ts` (5 mocked `fetch` tests: missing key, 401 no-retry, 429 retry/backoff, malformed JSON, `maxLength` truncation).
-- [ ] Optional future: add `jsdom` integration tests for `scanner.ts`, `setter.ts`, and `jd-extractor.ts` + full `pdfjs-dist` worker for compressed PDFs.
+- [x] Expand automated tests: `lib/__tests__/core.test.ts` (21 unit tests), `lib/__tests__/llm.test.ts` (5 mocked `fetch` tests), and `lib/__tests__/dom.test.ts` (8 `jsdom` integration tests covering `scanner.ts`, `setter.ts`, and `jd-extractor.ts`).
+- [x] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`), MIT `LICENSE`, updated `PRIVACY.md`, and `Alt+Shift+F` shortcut report/tracker persistence.
+- [ ] Optional future: add full `pdfjs-dist` worker for compressed/scanned PDFs.
 - [x] Verify `npm run compile`, `npm test`, `npm run build`, and `npm run zip`.
