@@ -40,6 +40,7 @@ interface AutofillTabProps {
   detectedAts: ATSPlatform;
   detectedFieldCount: number | null;
   isRestricted: boolean;
+  needsTabAccessHint?: boolean;
   cachedJd: CachedJD | null;
   profile: MasterProfile;
   qaBank: QAEntry[];
@@ -76,6 +77,7 @@ export default function AutofillTab(props: AutofillTabProps) {
     detectedAts,
     detectedFieldCount,
     isRestricted,
+    needsTabAccessHint,
     cachedJd,
     profile,
     qaBank,
@@ -174,13 +176,17 @@ export default function AutofillTab(props: AutofillTabProps) {
 
         {isRestricted && (
           <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-2 text-[11px] text-amber-900">
-            <span>Browser internal page — open a job form or try the sandbox.</span>
+            <span>
+              {needsTabAccessHint
+                ? 'Refresh this job page or click the ApplyPilot toolbar icon once to connect.'
+                : 'Browser internal page — open a job form or try the sandbox.'}
+            </span>
             <button
               type="button"
-              onClick={onOpenDemo}
+              onClick={needsTabAccessHint ? onRefreshPage : onOpenDemo}
               className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-600 px-2 py-1 font-semibold text-white hover:bg-amber-700"
             >
-              Demo <ExternalLink className="h-3 w-3" />
+              {needsTabAccessHint ? 'Retry' : <>Demo <ExternalLink className="h-3 w-3" /></>}
             </button>
           </div>
         )}

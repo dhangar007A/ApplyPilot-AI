@@ -87,6 +87,7 @@ export default function App() {
   const [activeTabUrl, setActiveTabUrl] = useState('');
   const [activeTabId, setActiveTabId] = useState<number | null>(null);
   const [isRestricted, setIsRestricted] = useState(false);
+  const [needsTabAccessHint, setNeedsTabAccessHint] = useState(false);
   const activeTabIdRef = useRef<number | null>(null);
 
   const [busyAction, setBusyAction] = useState<'detect' | 'capture' | 'fill' | 'fill_det' | 'undo' | null>(null);
@@ -110,7 +111,7 @@ export default function App() {
       url: string,
       message: Parameters<typeof sendTabMessageWithInjection>[1],
     ): Promise<T> => {
-      if (isExtensionDemoUrl(url)) {
+      if (url && isExtensionDemoUrl(url)) {
         return (await chrome.tabs.sendMessage(tabId, message)) as T;
       }
       return sendTabMessageWithInjection<T>(tabId, message);
@@ -120,9 +121,10 @@ export default function App() {
 
   const inspectActiveTab = useCallback(async () => {
     setBusyAction('detect');
+    setNeedsTabAccessHint(false);
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab?.id || !tab.url) {
+      if (!tab?.id) {
         setIsRestricted(true);
         setDetectedAts('generic');
         setDetectedFieldCount(null);
@@ -131,27 +133,47 @@ export default function App() {
 
       activeTabIdRef.current = tab.id;
       setActiveTabId(tab.id);
-      setActiveTabUrl(tab.url);
 
-      const restricted = isRestrictedBrowserUrl(tab.url) && !isExtensionDemoUrl(tab.url);
-      setIsRestricted(restricted);
-
-      if (restricted) {
+      // If Chrome gives us tab.url and it is genuinely restricted (chrome://, Web Store, etc.), stop cleanly.
+      if (tab.url && isRestrictedBrowserUrl(tab.url) && !isExtensionDemoUrl(tab.url)) {
+        setActiveTabUrl(tab.url);
+        setIsRestricted(true);
         setDetectedAts('generic');
         setDetectedFieldCount(null);
         return;
       }
 
-      setDetectedAts(detectATSFromUrl(tab.url));
+      if (tab.url) {
+        setActiveTabUrl(tab.url);
+        setDetectedAts(detectATSFromUrl(tab.url));
+      }
+
+      // Always try messaging the tab's content script first — on Greenhouse/Lever/Ashby/Workday,
+      // declarative content_scripts are already running even when Chrome omits `tab.url` without `tabs` permission!
       try {
-        const res = await sendToActiveTab<DetectAtsResponse>(tab.id, tab.url, {
+        const res = await sendToActiveTab<DetectAtsResponse>(tab.id, tab.url ?? '', {
           type: 'DETECT_ATS',
         });
         if (res?.ok) {
+          setIsRestricted(false);
+          setNeedsTabAccessHint(false);
+          if (res.url) setActiveTabUrl(res.url);
           setDetectedAts(res.ats);
           setDetectedFieldCount(res.fieldCount);
+          return;
         }
       } catch {
+        // Content script isn't reachable yet (e.g. tab opened before install or non-ATS tab switched while Side Panel was open)
+      }
+
+      if (!tab.url) {
+        // Don't falsely label a real job board as a "Browser internal page"
+        setIsRestricted(true);
+        setNeedsTabAccessHint(true);
+        setDetectedAts('generic');
+        setDetectedFieldCount(null);
+      } else {
+        setIsRestricted(false);
         setDetectedFieldCount(null);
       }
     } finally {
@@ -285,10 +307,17 @@ export default function App() {
       // Auto-log filled application into Tracker
       if (totalFilled > 0) {
         const match = computeJDMatch(cachedJd, profile, qaBank);
+        const targetUrl = activeTabUrl || res.report.url;
+        let fallbackHost = 'Company';
+        try {
+          fallbackHost = new URL(targetUrl).hostname.replace(/^www\./, '');
+        } catch {
+          // ignore
+        }
         const updatedApps = await upsertTrackedApplication({
-          company: cachedJd?.company || new URL(activeTabUrl).hostname.replace(/^www\./, ''),
+          company: cachedJd?.company || fallbackHost,
           title: cachedJd?.title || 'Job Application',
-          url: activeTabUrl,
+          url: targetUrl,
           ats: res.report.ats,
           status: 'applied',
           filledCount: totalFilled,
@@ -525,6 +554,7 @@ export default function App() {
             detectedAts={detectedAts}
             detectedFieldCount={detectedFieldCount}
             isRestricted={isRestricted}
+            needsTabAccessHint={needsTabAccessHint}
             cachedJd={cachedJd}
             profile={profile}
             qaBank={qaBank}

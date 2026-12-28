@@ -2,7 +2,15 @@ import type { ATSPlatform, CachedJD } from './schemas';
 import { detectATSFromDocument } from './ats';
 
 const JD_SELECTORS: Record<ATSPlatform, string[]> = {
-  greenhouse: ['#content', '.job-post-content', '.job__description', '#main'],
+  greenhouse: [
+    '.job__description',
+    '.job-post-content',
+    '.job-post',
+    '[class*="job-post" i]',
+    '[class*="job__description" i]',
+    '#content',
+    '#main',
+  ],
   lever: ['.section-wrapper.page-full-width', '[data-qa="job-description"]', '.posting-page'],
   ashby: ['[class*="ashby-job-posting-brief-description"]', '[class*="description"]', 'main'],
   workday: ['[data-automation-id="jobPostingDescription"]', 'main'],
